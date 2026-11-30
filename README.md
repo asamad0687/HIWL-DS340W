@@ -15,6 +15,47 @@ It reproduces HIWL (hierarchical classification + weighted sampling + label smoo
 
 ---
 
+## Reproduce the paper's results (no retraining, about 5 minutes)
+
+Training HIWL takes about 9 hours, so the trained models are saved as Kaggle notebook outputs. These steps load them and recreate every number and figure in the paper.
+
+1. On Kaggle, click **Create > New Notebook**.
+2. In **Session options**, set **Accelerator** to **GPU T4 x2** and turn **Internet on**. (A GPU needs a phone-verified Kaggle account. Without one the code still runs on CPU, just slower.)
+3. Click **Add Input** and add these two public notebooks (paste each URL in the search box):
+   - https://www.kaggle.com/code/abduls135/ds340w (the 28,790 clean images, `clean_gzdata5`)
+   - https://www.kaggle.com/code/abduls135/ds340w-hiwl-rerun (the trained models in `best_pair/` and HIWL's saved test predictions)
+4. Paste this into a code cell and run it:
+
+```bash
+%%bash
+cd /kaggle/working
+git clone -q https://github.com/asamad0687/HIWL-DS340W.git
+export HIWL_SPLIT_DIR=/kaggle/working/HIWL-DS340W/splits
+DATA=$(find /kaggle/input -type d -name clean_gzdata5 | head -1)
+BEST=$(find /kaggle/input -type d -name best_pair | head -1)
+REF=$(find /kaggle/input -name test_pred_all.pth | head -1)
+cd HIWL-DS340W/scheme
+python evaluate_metrics.py --pred-file "$REF" --labels-csv ../splits/validation_unseen_set.csv
+python ../novel/hiwl_uncertainty.py --data-path5 "$DATA" --weights-dir "$BEST" --ref-pred "$REF" --out-dir /kaggle/working/results_check
+```
+
+**What you should see (matches the paper):**
+
+| Output | Paper |
+|---|---|
+| `evaluate_metrics.py`: overall accuracy 0.9524, per-class recall / precision / F1 | Results, per-class table |
+| `Test images: 2881   errors: 137`, TTA-averaged accuracy 0.9604 | Results, HIWL accuracy and flip-averaging |
+| Comparison table: AUROC 0.931 (MSP / margin / entropy), 0.954 (stability, TTA); stability catches 81.0% of errors at a 10% review budget | Table I and the review-budget results |
+| `Agreement with saved reproduction predictions: 1.0000` | Confirms the saved models give HIWL's own predictions |
+
+The output files in `results_check/` are the same as the ones in [`novel/results/`](novel/results/).
+
+5. **Figures:** open [DS340W Results and Analysis](https://www.kaggle.com/code/abduls135/ds340w-results-and-analysis). Click **Copy & Edit**, then **Run All** (CPU is fine, under a minute). It reads the two notebooks above and draws every figure in the paper: the confusion matrix, the review-budget curves, AUROC with bootstrap intervals (seeded), confidence and stability for right vs. wrong predictions, and the 10 most ambiguous galaxies.
+
+To retrain from scratch instead, see **How to run (Kaggle): full retraining** below and [`notebooks/ds340w_hiwl_rerun.ipynb`](notebooks/ds340w_hiwl_rerun.ipynb). That takes about 9 hours on GPU T4 x2.
+
+---
+
 ## Dataset
 
 **Galaxy Zoo – The Galaxy Challenge** (Kaggle competition)
@@ -35,7 +76,7 @@ https://www.kaggle.com/competitions/galaxy-zoo-the-galaxy-challenge/data
 
 ---
 
-## How to run (Kaggle)
+## How to run (Kaggle): full retraining
 
 The full step-by-step notebook is [`notebooks/ds340w_hiwl_reproduction.ipynb`](notebooks/ds340w_hiwl_reproduction.ipynb).
 
@@ -104,6 +145,7 @@ Overall test accuracy on the saved split is **95.24%** (paper: 96.32%). These ar
 
 - Reproduction: [DS340W](https://www.kaggle.com/code/abduls135/ds340w)
 - Rerun on the saved split + novel approach (final results): [DS340W HIWL Rerun](https://www.kaggle.com/code/abduls135/ds340w-hiwl-rerun)
+- Paper figures from the rerun outputs: [DS340W Results and Analysis](https://www.kaggle.com/code/abduls135/ds340w-results-and-analysis)
 - First (preliminary) novel-approach run: [DS340W Novel Approach](https://www.kaggle.com/code/abduls135/ds340w-novel-approach)
 
 ---
