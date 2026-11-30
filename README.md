@@ -3,6 +3,8 @@
 **Course:** DS 340W, The Pennsylvania State University
 **Student:** Abdul Samad (afs6958@psu.edu), solo project
 
+**Final paper:** [Knowing When the Model Is Unsure: Confidence Scoring and Prediction Stability for Galaxy Morphology Classification (PDF)](Knowing_When_the_Model_Is_Unsure__Confidence_Scoring_and_Prediction_Stability_for_Galaxy_Morphology_Classification_4.pdf)
+
 This repo is a fork of the authors' code for the parent paper:
 
 > Ma, X., Li, X., Luo, A., Zhang, J., & Li, H. (2023). *Galaxy image classification using hierarchical data learning with weighted sampling and label smoothing.* Monthly Notices of the Royal Astronomical Society, 519(3), 4765–4779. https://doi.org/10.1093/mnras/stac3770
