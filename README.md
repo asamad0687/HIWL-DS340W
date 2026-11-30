@@ -33,7 +33,7 @@ git clone -q https://github.com/asamad0687/HIWL-DS340W.git
 export HIWL_SPLIT_DIR=/kaggle/working/HIWL-DS340W/splits
 DATA=$(find /kaggle/input -type d -name clean_gzdata5 | head -1)
 BEST=$(find /kaggle/input -type d -name best_pair | head -1)
-REF=$(find /kaggle/input -name test_pred_all.pth | head -1)
+REF=$(find /kaggle/input -path '*hiwl-rerun*' -name test_pred_all.pth | head -1)
 cd HIWL-DS340W/scheme
 python evaluate_metrics.py --pred-file "$REF" --labels-csv ../splits/validation_unseen_set.csv
 python ../novel/hiwl_uncertainty.py --data-path5 "$DATA" --weights-dir "$BEST" --ref-pred "$REF" --out-dir /kaggle/working/results_check
